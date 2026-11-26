@@ -1,0 +1,2 @@
+Warning: Line 5: label '(LOOP)' already defined on line 2; keeping the first definition
+Wrote 4 instructions to /tmp/t/dup.hack

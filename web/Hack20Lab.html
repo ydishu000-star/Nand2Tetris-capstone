@@ -1,0 +1,1250 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Hack Computer Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout concept: one purple-lab shell, five hash-routed views (home, part-a, part-b, part-c, submission).
+   Cream cards float on a deep purple ground; code and screen panels sit darker than the ground. */
+:root {
+  --bg: #49305f;
+  --bg-deep: #30203f;
+  --card: #fbf9f0;
+  --card-2: #f0edde;
+  --ink: #2b2033;
+  --ink-soft: #706078;
+  --line: #ded3e8;
+  --green: #68418a;
+  --on-dark: #f3efdc;
+  --on-dark-soft: #d0bfdc;
+  --code-bg: #241a30;
+  --code-ink: #eee4f5;
+  --code-dim: #aa91bd;
+  --code-key: #f0c9ff;
+  --ok: #397b58;
+  --warn: #9a5b06;
+  --err: #b3261e;
+  --paper: #f3edf7;
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--on-dark);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 40px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 30; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--code-key); outline-offset: 2px; }
+.mono { font-family: var(--font-mono); }
+.eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.on-dark .eyebrow, .eyebrow.light { color: var(--on-dark-soft); }
+
+/* header */
+.top {
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 20;
+  margin-top: 12px; padding: 9px 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap;
+  background: rgba(37, 51, 31, 0.94); border: 1px solid rgba(243, 239, 220, 0.1); border-radius: 18px;
+  backdrop-filter: blur(6px);
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
+.brand-mark { width: 36px; height: 36px; border-radius: 10px; background: var(--card); color: var(--green); display: grid; place-items: center; flex: none; }
+.brand b { display: block; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.08em; color: var(--on-dark); }
+.brand small { display: block; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; color: var(--on-dark-soft); text-transform: uppercase; }
+.nav { display: flex; gap: 4px; padding: 4px; background: rgba(0, 0, 0, 0.22); border-radius: 999px; overflow-x: auto; max-width: 100%; }
+.nav a { text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 7px 14px; border-radius: 999px; color: var(--on-dark); white-space: nowrap; }
+.nav a:hover { background: rgba(243, 239, 220, 0.12); }
+.nav a.on { background: var(--card); color: var(--green); }
+.top-right { display: flex; align-items: center; gap: 10px; }
+.roll { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; color: var(--on-dark-soft); text-transform: uppercase; padding: 5px 10px; background: rgba(0, 0, 0, 0.2); border-radius: 8px; line-height: 1.35; }
+.roll b { display: block; font-weight: 500; font-size: 11px; color: var(--on-dark); }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 0; text-decoration: none; font-weight: 600; font-size: 13px; padding: 9px 16px; border-radius: 12px; background: var(--card); color: var(--green); }
+.btn.dark { background: var(--green); color: var(--on-dark); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn:hover { filter: brightness(0.96); }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+@media (max-width: 860px) {
+  .top { position: static; }
+  .nav { order: 3; flex-basis: 100%; }
+  .roll { display: none; }
+}
+
+/* views and cards */
+.view { padding-top: 20px; display: grid; gap: 20px; }
+.card { background: var(--card); color: var(--ink); border-radius: 20px; padding: 24px; min-width: 0; }
+.card h2 { font-size: clamp(28px, 4.2vw, 40px); line-height: 1.08; }
+.card h3 { font-size: 24px; line-height: 1.15; }
+.lede { color: var(--ink-soft); max-width: 62ch; margin-top: 10px; }
+.page-head { display: flex; justify-content: space-between; gap: 18px 24px; flex-wrap: wrap; align-items: flex-end; }
+.page-head > div:first-child { min-width: 0; flex: 1 1 320px; }
+.tag { display: inline-block; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--card-2); color: var(--ink-soft); border: 1px solid var(--line); margin-bottom: 12px; }
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--card-2); border-radius: 12px; border: 1px solid var(--line); flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; color: var(--ink-soft); font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 9px; font-family: var(--font-mono); }
+.seg button.on { background: var(--card); color: var(--green); box-shadow: 0 1px 0 var(--line), 0 0 0 1px var(--line); }
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 960px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* home */
+.hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 28px; align-items: center; padding: clamp(20px, 4vw, 40px); }
+@media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+.hero h1 { font-size: clamp(38px, 6.4vw, 66px); line-height: 1.02; margin: 12px 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chip { font-family: var(--font-mono); font-size: 12px; padding: 6px 11px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--line); }
+.chip b { font-weight: 500; color: var(--green); }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.mini { margin: 0; }
+.mini-screen { position: relative; aspect-ratio: 2 / 1; width: 100%; background: var(--paper); border: 6px solid var(--bg-deep); border-radius: 10px; overflow: hidden; }
+.mini-box { position: absolute; left: 0; top: 10.16%; width: 9.375%; height: 7.81%; background: #14170f; }
+.mini-tag { position: absolute; left: 8.4%; top: 21.5%; font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); white-space: nowrap; }
+.mini figcaption { font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft); margin-top: 10px; }
+.sec-head { padding: 12px 4px 0; }
+.sec-head h2 { font-size: clamp(28px, 4vw, 38px); color: var(--on-dark); }
+.sec-head p { color: var(--on-dark-soft); margin-top: 6px; }
+.pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.pillar { display: flex; flex-direction: column; gap: 10px; }
+.pillar-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.ico { width: 40px; height: 40px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); display: grid; place-items: center; color: var(--green); }
+.marks { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--line); }
+.pillar p.d { color: var(--ink-soft); font-size: 14px; flex: 1; }
+.pillar a.go { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; text-decoration: none; font-weight: 600; font-size: 14px; }
+table.kv { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.kv th, table.kv td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.kv th { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; }
+table.kv td.m { font-family: var(--font-mono); font-size: 13px; }
+.scroll-x { overflow-x: auto; }
+
+/* code */
+.codebox { background: var(--code-bg); color: var(--code-ink); border-radius: 14px; overflow: hidden; min-width: 0; }
+.codebar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid rgba(243, 239, 220, 0.1); font-family: var(--font-mono); font-size: 12px; color: var(--code-dim); flex-wrap: wrap; }
+.codebar b { color: var(--code-ink); font-weight: 500; }
+.src { counter-reset: line; list-style: none; margin: 0; padding: 12px 0; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; overflow: auto; max-height: 460px; }
+.src li { counter-increment: line; display: grid; grid-template-columns: 3.2em max-content; padding-right: 16px; white-space: pre; min-width: max-content; }
+.src li::before { content: counter(line); text-align: right; padding-right: 14px; color: var(--code-dim); opacity: 0.7; user-select: none; }
+.src .c { color: var(--code-dim); }
+.src .k { color: var(--code-key); }
+.src .l { color: #c8a5ee; }
+.src .a { color: #e0c5f4; }
+.copy { border: 1px solid rgba(243, 239, 220, 0.25); background: transparent; color: var(--code-ink); font-family: var(--font-mono); font-size: 11px; padding: 5px 10px; border-radius: 8px; }
+.copy:hover { background: rgba(243, 239, 220, 0.1); }
+.pins { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin: 18px 0; }
+@media (max-width: 640px) { .pins { grid-template-columns: 1fr; } }
+.pins h4, .side h4 { margin: 0 0 8px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; }
+.pin { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; margin-bottom: 8px; }
+.pin b { font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+.pin span { display: block; font-size: 12.5px; color: var(--ink-soft); }
+.side { display: grid; gap: 20px; }
+.hl { display: grid; gap: 8px; margin-top: 12px; }
+.hl div { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.hl b { font-family: var(--font-mono); font-weight: 500; color: var(--green); margin-right: 4px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
+.badge.pass { background: #dcefd9; color: var(--ok); }
+.badge.pending { background: #f4e6c8; color: var(--warn); }
+.board { display: grid; gap: 8px; margin-top: 12px; }
+.board div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); font-family: var(--font-mono); font-size: 12.5px; }
+.note { font-size: 13px; color: var(--ink-soft); margin-top: 12px; }
+
+/* assembler studio */
+.presets { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px; }
+.presets .eyebrow { margin-right: 4px; }
+.presets button { border: 1px solid var(--line); background: var(--card-2); color: var(--ink); font-family: var(--font-mono); font-size: 12px; padding: 7px 12px; border-radius: 10px; }
+.presets button.on { background: var(--green); color: var(--on-dark); border-color: var(--green); }
+.status { margin-left: auto; font-family: var(--font-mono); font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.status.ok { color: var(--ok); } .status.warn { color: var(--warn); } .status.err { color: var(--err); }
+.editor-head, .out-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+textarea.editor { width: 100%; height: 430px; resize: vertical; background: var(--card-2); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; tab-size: 4; white-space: pre; overflow: auto; }
+.under { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; font-size: 12.5px; color: var(--ink-soft); flex-wrap: wrap; }
+.outpanel { background: var(--bg-deep); color: var(--code-ink); border-radius: 20px; padding: 18px; min-width: 0; }
+.otabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.otabs button { border: 0; background: rgba(243, 239, 220, 0.08); color: var(--code-ink); font-family: var(--font-mono); font-size: 12px; padding: 7px 12px; border-radius: 10px; }
+.otabs button.on { background: var(--card); color: var(--green); }
+.outbody { background: var(--code-bg); border-radius: 14px; height: 400px; overflow: auto; padding: 12px 14px; margin-top: 12px; font-family: var(--font-mono); font-size: 12.5px; }
+.hrow { display: grid; grid-template-columns: 3em minmax(0, 1fr) 3.5em; gap: 10px; line-height: 1.75; }
+.hrow i { font-style: normal; color: var(--code-dim); text-align: right; }
+.hrow s { text-decoration: none; color: var(--code-dim); font-size: 11px; text-align: right; }
+.hrow code { font-family: inherit; letter-spacing: 0.05em; color: #e6f0d6; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-family: var(--font-mono); font-size: 11.5px; color: var(--on-dark-soft); }
+.stats b { color: var(--on-dark); font-weight: 500; }
+.warnlist { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: rgba(240, 217, 160, 0.12); color: var(--code-key); list-style: none; font-size: 12px; }
+.errbox { color: #ffb4a9; padding: 6px 2px; }
+.symtab { width: 100%; border-collapse: collapse; }
+.symtab th, .symtab td { text-align: left; padding: 5px 8px; border-bottom: 1px solid rgba(243, 239, 220, 0.08); }
+.symtab th { color: var(--code-dim); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+details.pre summary { cursor: pointer; color: var(--code-dim); padding: 8px 0; }
+
+/* emulator */
+.screen-wrap { background: var(--bg-deep); padding: 10px; border-radius: 14px; }
+canvas#screen { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated; background: var(--paper); border-radius: 6px; }
+.screen-cap { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 10.5px; color: var(--on-dark-soft); padding: 8px 2px 0; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 16px; }
+.controls .btn { border: 1px solid var(--line); background: var(--card-2); color: var(--ink); }
+.controls .btn.hold { background: var(--green); color: var(--on-dark); border-color: var(--green); touch-action: none; user-select: none; -webkit-user-select: none; }
+.controls .btn.hold.down { filter: brightness(1.3); }
+.speed { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); }
+.speed input { width: 130px; accent-color: var(--green); }
+.regs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.reg { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; min-width: 0; }
+.reg small { display: block; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.reg b { font-family: var(--font-mono); font-weight: 500; font-size: 15px; overflow-wrap: anywhere; }
+.reg.wide { grid-column: 1 / -1; }
+.reg.wide b { font-size: 13px; letter-spacing: 0.04em; }
+.mem { display: grid; gap: 8px; margin-top: 12px; }
+.mem div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); font-family: var(--font-mono); font-size: 12px; }
+.mem div span { color: var(--ink-soft); }
+.mem div.hit { border-color: var(--green); background: #eee2f7; }
+.live { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card-2); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-soft); }
+.live.held .dot { background: var(--ok); }
+.cyc { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--line); }
+.cardhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* submission */
+.check { display: grid; gap: 8px; margin-top: 14px; }
+.check label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); cursor: pointer; font-size: 14px; }
+.check input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--green); flex: none; }
+.check label.done span { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, 0.25); }
+.progress { height: 8px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); overflow: hidden; margin-top: 12px; }
+.progress i { display: block; height: 100%; background: var(--green); width: 0; transition: width 0.3s; }
+ul.plain { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; }
+ul.plain li::marker { color: var(--green); }
+
+/* footer */
+.foot { margin-top: 40px; padding-top: 28px; border-top: 1px solid rgba(243, 239, 220, 0.12); display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 28px; }
+@media (max-width: 960px) { .foot { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .foot { grid-template-columns: 1fr; } }
+.foot h5 { margin: 0 0 12px; font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--code-key); }
+.foot p, .foot li { font-size: 13px; color: var(--on-dark-soft); }
+.foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.foot dl { margin: 0; display: grid; gap: 8px; font-family: var(--font-mono); font-size: 12px; }
+.foot dl div { display: flex; justify-content: space-between; gap: 12px; }
+.foot dt { color: var(--on-dark-soft); }
+.foot dd { margin: 0; color: var(--on-dark); text-align: right; }
+.record { background: rgba(0, 0, 0, 0.2); border-radius: 14px; padding: 14px; font-size: 13px; display: grid; gap: 4px; color: var(--on-dark-soft); }
+.record b { color: var(--on-dark); font-weight: 600; }
+.legal { margin-top: 28px; font-size: 12px; color: var(--on-dark-soft); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .progress i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#home" aria-label="Hack Computer Lab home">
+      <span class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
+      <span><b>HACK COMPUTER LAB</b><small>Nand to Tetris · ETCNTC301 · KRMU</small></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#home">Home</a><a href="#part-a">Part A</a><a href="#part-b">Part B</a><a href="#part-c">Part C</a><a href="#submission">Submission</a>
+    </nav>
+    <div class="top-right">
+      <div class="roll">Roll <span data-bind="roll"></span><b>Parameter K = <span data-bind="k"></span></b></div>
+      <a class="btn" href="#part-c"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Box Emulator</a>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <main>
+  <section class="view" id="view-home">
+    <div class="card hero">
+      <div>
+        <p class="eyebrow">Capstone project · Nand to Tetris – I · 10 marks</p>
+        <h1>Make the Computer Draw a Box</h1>
+        <p class="lede">A Hack computer in HDL, a two-pass assembler in Python, and an assembly program that paints a black box while any key is held. The assembler and the emulator on this site run in your browser, so you can check each part yourself.</p>
+        <div class="chips">
+          <span class="chip">Student <b data-bind="name"></b></span>
+          <span class="chip">Roll <b data-bind="roll"></b></span>
+          <span class="chip">K = <b data-bind="k"></b></span>
+          <span class="chip">Box <b><span data-bind="width"></span> × <span data-bind="height"></span> px at row <span data-bind="startRow"></span></b></span>
+        </div>
+        <div class="cta">
+          <a class="btn dark" href="#part-c">Run the box emulator</a>
+          <a class="btn ghost" href="#part-b">Open assembler studio</a>
+        </div>
+      </div>
+      <figure class="mini">
+        <div class="mini-screen" role="img" aria-label="Screen 512 by 256 pixels with a small black box at the left edge, starting at row 26">
+          <div class="mini-box"></div><div class="mini-tag">row 26 · 48 × 20 px</div>
+        </div>
+        <figcaption>Hack screen, 512 × 256 pixels, drawn to scale. The box starts at the left edge on row <span data-bind="startRow"></span>.</figcaption>
+      </figure>
+    </div>
+
+    <div class="sec-head">
+      <p class="eyebrow light">How the 10 marks are split</p>
+      <h2>The Three Pillars of the Hack Machine</h2>
+      <p>Each section follows the university evaluation breakdown. Viva carries the remaining 2 marks.</p>
+    </div>
+    <div class="pillars">
+      <article class="card pillar">
+        <div class="pillar-top"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span><span class="marks">2.5 marks</span></div>
+        <span class="eyebrow">Part A</span><h3>Hack Computer HDL</h3>
+        <p class="d">Read the hardware description sources <span class="mono">CPU.hdl</span>, <span class="mono">Memory.hdl</span> and <span class="mono">Computer.hdl</span>, with their pins and the logic behind each.</p>
+        <a class="go" href="#part-a"><span>Inspect HDL sources</span><span>→</span></a>
+      </article>
+      <article class="card pillar">
+        <div class="pillar-top"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg></span><span class="marks">3.0 marks</span></div>
+        <span class="eyebrow">Part B</span><h3>Python Assembler</h3>
+        <p class="d">Type or paste Hack assembly and see 16-bit machine code, the symbol table, and the duplicate-label warning required for K mod 3 = <span data-bind="mod3"></span>.</p>
+        <a class="go" href="#part-b"><span>Open assembler studio</span><span>→</span></a>
+      </article>
+      <article class="card pillar">
+        <div class="pillar-top"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span class="marks">2.5 marks</span></div>
+        <span class="eyebrow">Part C</span><h3>Box Program &amp; Emulator</h3>
+        <p class="d">A 16-bit Hack CPU emulator runs <span class="mono">Box.hack</span>. Hold any key to draw the <span data-bind="width"></span> × <span data-bind="height"></span> box at row <span data-bind="startRow"></span>, release it to erase.</p>
+        <a class="go" href="#part-c"><span>Run software emulator</span><span>→</span></a>
+      </article>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Personal parameters</p>
+      <h3 style="margin:6px 0 12px">What K = <span data-bind="k"></span> decides</h3>
+      <div class="scroll-x"><table class="kv">
+        <thead><tr><th>Item</th><th>Rule</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Extra assembler feature</td><td class="m">K mod 3 = <span data-bind="k"></span> mod 3</td><td class="m"><span data-bind="mod3"></span> → warn when a label is defined twice</td></tr>
+          <tr><td>Start row</td><td class="m">K</td><td class="m">row <span data-bind="startRow"></span></td></tr>
+          <tr><td>Height</td><td class="m">fixed</td><td class="m"><span data-bind="height"></span> rows (rows <span data-bind="startRow"></span> to <span data-bind="endRow"></span>)</td></tr>
+          <tr><td>Width</td><td class="m">16 × ((K mod 4) + 1) = 16 × <span data-bind="words"></span></td><td class="m"><span data-bind="width"></span> px = <span data-bind="words"></span> words per row</td></tr>
+          <tr><td>First screen word</td><td class="m">16384 + 32 × <span data-bind="startRow"></span></td><td class="m"><span data-bind="startAddr"></span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- PART A -->
+  <section class="view" id="view-part-a" hidden>
+    <div class="card page-head">
+      <div>
+        <span class="tag">Part A · Hardware description language · 2.5 marks</span>
+        <h2>Hack Computer HDL Architecture</h2>
+        <p class="lede">The three top-level chips that make the computer: the CPU, the memory map, and the complete machine. Pick a chip to read its source.</p>
+      </div>
+      <div class="seg" id="chipTabs" role="tablist" aria-label="HDL files"></div>
+    </div>
+    <div class="grid-2">
+      <div class="card" id="chipMain"></div>
+      <div class="side">
+        <div class="card"><h4 class="eyebrow">Hardware logic highlights</h4><div class="hl" id="chipHl"></div></div>
+        <div class="card">
+          <h4 class="eyebrow">Official test record</h4>
+          <div class="board" id="board"></div>
+          <p class="note">These badges record what you saw in the Nand2Tetris Hardware Simulator. A web page cannot run the official .tst files, so keep a screenshot of each result for the report.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART B -->
+  <section class="view" id="view-part-b" hidden>
+    <div class="card page-head">
+      <div>
+        <span class="tag">Part B · Python assembler · 3.0 marks</span>
+        <h2>Two-Pass Assembler Studio</h2>
+        <p class="lede">Pass one strips comments and records each <span class="mono">(LABEL)</span> with its instruction address. Pass two writes 16-bit words, resolves symbols, and gives new variables RAM addresses from 16 upward. This studio is a JavaScript port of <span class="mono">assembler.py</span>.</p>
+      </div>
+    </div>
+    <div class="card presets">
+      <span class="eyebrow">Load preset program</span>
+      <div id="presetBtns" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <span class="status ok" id="asmStatus"></span>
+    </div>
+    <div class="grid-2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div class="card">
+        <div class="editor-head"><span class="eyebrow">Assembly source editor (.asm)</span><span class="eyebrow" id="lineCount"></span></div>
+        <textarea class="editor" id="asmEditor" spellcheck="false" aria-label="Assembly source"></textarea>
+        <div class="under"><span>Edit or paste assembly and it recompiles instantly.</span><button class="btn ghost" id="resetPreset" type="button">Reset to preset</button></div>
+        <p class="note">Add, Max and Rect are the standard course programs. Pong is too long to embed here, so test it with <span class="mono">assembler.py</span> on your computer and compare with the official output.</p>
+      </div>
+      <div class="outpanel">
+        <div class="out-head">
+          <div class="otabs" id="outTabs" role="tablist"><button data-t="hack" class="on">16-bit machine code (.hack)</button><button data-t="sym">Symbol table</button><button data-t="py">Python script</button></div>
+          <button class="copy" id="copyOut" type="button">Copy</button>
+        </div>
+        <div class="outbody" id="outBody" tabindex="0"></div>
+        <div class="stats" id="asmStats"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART C -->
+  <section class="view" id="view-part-c" hidden>
+    <div class="card page-head">
+      <div>
+        <span class="tag">Part C · Box program &amp; CPU software emulator · 2.5 marks</span>
+        <h2>Hack CPU &amp; Screen Emulator</h2>
+        <p class="lede">A 16-bit Hack CPU runs <span class="mono">Box.hack</span>, assembled from <span class="mono">Box.asm</span> by the assembler logic on this site. Pixels on the canvas are read straight from emulated screen memory, RAM[16384..24575].</p>
+      </div>
+      <span class="live" id="keyLive"><span class="dot"></span><span id="keyText">Key released · box erased</span></span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="cardhead"><span class="eyebrow">Hack screen memory display · 512 × 256 pixels</span><span class="eyebrow">SCREEN (16384) to KBD (24576)</span></div>
+        <div class="screen-wrap" style="margin-top:12px">
+          <canvas id="screen" width="512" height="256" role="img" aria-label="Emulated Hack screen"></canvas>
+          <div class="screen-cap"><span>Row 0 · cols 0 to 511</span><span>Box: rows <span data-bind="startRow"></span> to <span data-bind="endRow"></span> · cols 0 to <span data-bind="lastCol"></span></span><span>Row 255</span></div>
+        </div>
+        <div class="controls">
+          <button class="btn" id="pauseBtn" type="button">Pause CPU</button>
+          <button class="btn" id="stepBtn" type="button" disabled>Single step</button>
+          <button class="btn" id="resetBtn" type="button">Reset</button>
+          <button class="btn hold" id="holdBtn" type="button">Hold key to draw box</button>
+          <label class="speed">Speed <input type="range" id="speed" min="200" max="20000" step="200" value="3000" aria-label="Instructions per frame"><span id="speedVal">3000x</span></label>
+        </div>
+        <div class="note"><b>How the keyboard polling works.</b> Press and hold any key on your keyboard, or hold the button above on a touch screen. The page writes the key code into RAM[24576]. The loop in <span class="mono">Box.hack</span> reads that word: non-zero writes -1 into rows <span data-bind="startRow"></span> to <span data-bind="endRow"></span>, and zero writes 0 to erase them.</div>
+        <details class="pre" style="margin-top:14px">
+          <summary class="eyebrow" style="cursor:pointer">Show Box.asm and build check</summary>
+          <p class="note" id="buildCheck"></p>
+          <div class="codebox" style="margin-top:10px"><ol class="src" id="boxSrc"></ol></div>
+        </details>
+      </div>
+      <div class="side">
+        <div class="card">
+          <div class="cardhead"><span class="eyebrow">Live CPU registers</span><span class="cyc" id="cycles">Cycle 0</span></div>
+          <div class="regs">
+            <div class="reg"><small>Program counter</small><b id="rPC">PC = 0</b></div>
+            <div class="reg"><small>A register</small><b id="rA">A = 0</b></div>
+            <div class="reg"><small>D register</small><b id="rD">D = 0</b></div>
+            <div class="reg"><small>Keyboard memory</small><b id="rK">RAM[24576] = 0</b></div>
+            <div class="reg wide"><small>ROM instruction code</small><b id="rI">0000000000000000</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <span class="eyebrow">Screen memory address monitor</span>
+          <p class="note" style="margin-top:6px">Direct reads of emulated memory around the box boundary.</p>
+          <div class="mem" id="memMon"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUBMISSION -->
+  <section class="view" id="view-submission" hidden>
+    <div class="card page-head">
+      <div>
+        <span class="tag">Final submission · 10 marks, individual work</span>
+        <h2>Submission Checklist &amp; Viva Notes</h2>
+        <p class="lede">Tick items as you finish them. Ticks are remembered in this browser only.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="cardhead"><h3>Before you submit</h3><span class="cyc" id="chkCount"></span></div>
+        <div class="progress" aria-hidden="true"><i id="chkBar"></i></div>
+        <div class="check" id="checklist"></div>
+      </div>
+      <div class="side">
+        <div class="card">
+          <h3>Marks</h3>
+          <div class="scroll-x"><table class="kv">
+            <tbody>
+              <tr><td>A · Computer passes official tests</td><td class="m">2.5</td></tr>
+              <tr><td>B · Assembler output (2.5) + K feature (0.5)</td><td class="m">3.0</td></tr>
+              <tr><td>C · Correct box, own assembler</td><td class="m">2.5</td></tr>
+              <tr><td>Viva (5 minutes)</td><td class="m">2.0</td></tr>
+              <tr><td><b>Total</b></td><td class="m"><b>10</b></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <h3>Viva quick reference</h3>
+          <ul class="plain">
+            <li>Screen row <span class="mono">r</span> starts at <span class="mono">16384 + 32×r</span>. For row <span data-bind="startRow"></span> that is <span class="mono" data-bind="startAddr"></span>.</li>
+            <li>Move the box down: change <span class="mono">@<span data-bind="startAddr"></span></span> to the new row's address. Row 70 gives 16384 + 2240 = 18624.</li>
+            <li>Make it wider: after <span class="mono">A=A+1</span> and <span class="mono">M=D</span>, add another <span class="mono">A=A+1</span> and <span class="mono">M=D</span> per extra word.</li>
+            <li>Make it taller: change <span class="mono">@20</span>.</li>
+            <li>Variables: <span class="mono">color</span> is RAM[16], <span class="mono">addr</span> is RAM[17], <span class="mono">rows</span> is RAM[18], because new symbols start at 16.</li>
+            <li>Duplicate label: the assembler prints a warning with both line numbers and keeps the first definition.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>What to hand in</h3>
+          <ul class="plain">
+            <li>GitHub: a <span class="mono">capstone/</span> folder with the HDL files, <span class="mono">assembler.py</span>, <span class="mono">Box.asm</span>, <span class="mono">Box.hack</span>.</li>
+            <li>Report (3 to 4 pages) on Zosima: name, roll number, K, box size, test screenshots, box screenshot, one mistake you fixed.</li>
+            <li id="repoLine">Repository link: add it here once the folder is uploaded.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="foot">
+    <div>
+      <h5>Hack Computer Lab</h5>
+      <p>Capstone engineering project: <b>Make the Computer Draw a Box.</b> From NAND gates up to machine code running on hardware you built.</p>
+      <p class="mono" style="margin-top:10px">Course: ETCNTC301 · Nand to Tetris – I</p>
+    </div>
+    <div>
+      <h5>Assignment modules</h5>
+      <ul><li>Part A: Hack computer HDL (2.5 marks)</li><li>Part B: Python assembler (3.0 marks)</li><li>Part C: Box program and emulator (2.5 marks)</li><li>Viva and final deliverables (2.0 marks)</li></ul>
+    </div>
+    <div>
+      <h5>Hardware parameters (K = <span data-bind="k"></span>)</h5>
+      <dl>
+        <div><dt>Box starting row</dt><dd>Row <span data-bind="startRow"></span></dd></div>
+        <div><dt>Box dimensions</dt><dd><span data-bind="width"></span> px × <span data-bind="height"></span> rows</dd></div>
+        <div><dt>Screen start addr</dt><dd><span data-bind="startAddr"></span> (row <span data-bind="startRow"></span>, word 0)</dd></div>
+        <div><dt>Screen end addr</dt><dd><span data-bind="endAddr"></span> (row <span data-bind="endRow"></span>, word <span data-bind="lastWord"></span>)</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h5>University record</h5>
+      <div class="record">
+        <span>Student: <b data-bind="name"></b></span>
+        <span>Roll: <b data-bind="roll"></b></span>
+        <span>School: <b>School of Engineering &amp; Technology</b></span>
+        <span>University: <b>K.R. Mangalam University</b></span>
+        <span class="mono" style="margin-top:6px;font-size:11px">Evaluation: 10 marks, individual work</span>
+      </div>
+    </div>
+  </footer>
+  <div class="legal"><span>© 2026 K.R. Mangalam University · ETCNTC301 capstone submission</span><span>Assembler and emulator run locally in your browser</span></div>
+</div>
+
+<!-- embedded sources (plain text, never executed) -->
+<script type="text/plain" id="src-cpu">// CPU.hdl - Hack CPU
+// instruction: [15]=0 -> A-instruction; [15]=1 -> C-instruction 111a cccc ccdd djjj
+CHIP CPU {
+    IN  inM[16], instruction[16], reset;
+    OUT outM[16], writeM, addressM[15], pc[15];
+
+    PARTS:
+    // Instruction type
+    Not(in=instruction[15], out=isA);
+    And(a=instruction[15], b=true, out=isC);
+
+    // A register: loads a new A-instruction, or ALU output if dest has A (bit 5)
+    Mux16(a=instruction, b=aluOut, sel=isC, out=aIn);
+    Or(a=isA, b=instruction[5], out=loadA);
+    ARegister(in=aIn, load=loadA, out=aOut, out[0..14]=addressM);
+
+    // ALU second input: A or M (a-bit = instruction[12])
+    Mux16(a=aOut, b=inM, sel=instruction[12], out=aluY);
+
+    // D register: dest bit 4, only for C-instructions
+    And(a=isC, b=instruction[4], out=loadD);
+    DRegister(in=aluOut, load=loadD, out=dOut);
+
+    ALU(x=dOut, y=aluY,
+        zx=instruction[11], nx=instruction[10],
+        zy=instruction[9],  ny=instruction[8],
+        f=instruction[7],   no=instruction[6],
+        out=aluOut, out=outM, zr=zr, ng=ng);
+
+    // writeM: dest bit 3, only for C-instructions
+    And(a=isC, b=instruction[3], out=writeM);
+
+    // Jump logic
+    Not(in=zr, out=notZr);
+    Not(in=ng, out=notNg);
+    And(a=notZr, b=notNg, out=pos);
+    And(a=instruction[2], b=ng,  out=jLT);
+    And(a=instruction[1], b=zr,  out=jEQ);
+    And(a=instruction[0], b=pos, out=jGT);
+    Or(a=jLT, b=jEQ, out=jLE);
+    Or(a=jLE, b=jGT, out=jumpRaw);
+    And(a=isC, b=jumpRaw, out=jump);
+
+    PC(in=aOut, load=jump, inc=true, reset=reset, out[0..14]=pc);
+}
+</script>
+<script type="text/plain" id="src-memory">// Memory.hdl - Hack data memory
+// 0-16383: RAM16K, 16384-24575: Screen (8K), 24576: Keyboard
+CHIP Memory {
+    IN  in[16], load, address[15];
+    OUT out[16];
+
+    PARTS:
+    // address[14]=0 -> RAM ; address[14]=1 -> screen/keyboard
+    DMux(in=load, sel=address[14], a=loadRam, b=loadHigh);
+    // within the high half, address[13]=0 -> screen ; 1 -> keyboard
+    DMux(in=loadHigh, sel=address[13], a=loadScreen, b=loadKbd);
+
+    RAM16K(in=in, load=loadRam, address=address[0..13], out=ramOut);
+    Screen(in=in, load=loadScreen, address=address[0..12], out=screenOut);
+    Keyboard(out=kbdOut);
+
+    Mux16(a=screenOut, b=kbdOut, sel=address[13], out=highOut);
+    Mux16(a=ramOut, b=highOut, sel=address[14], out=out);
+}
+</script>
+<script type="text/plain" id="src-computer">// Computer.hdl - Hack computer = ROM32K + CPU + Memory
+CHIP Computer {
+    IN reset;
+
+    PARTS:
+    ROM32K(address=pc, out=instruction);
+    CPU(inM=memOut, instruction=instruction, reset=reset,
+        outM=outM, writeM=writeM, addressM=addressM, pc=pc);
+    Memory(in=outM, load=writeM, address=addressM, out=memOut);
+}
+</script>
+<script type="text/plain" id="src-py">#!/usr/bin/env python3
+"""Hack assembler (two-pass) - Nand to Tetris capstone.
+
+Usage: python assembler.py Prog.asm [Prog.hack]
+
+Extra feature (K = 26, K mod 3 = 2):
+    print a warning if the same label is defined more than once.
+    The FIRST definition is kept; the warning goes to stderr.
+"""
+import sys
+import os
+
+# ---------- code tables ----------
+_COMP_A = {
+    "0": "101010", "1": "111111", "-1": "111010",
+    "D": "001100", "A": "110000", "!D": "001101", "!A": "110001",
+    "-D": "001111", "-A": "110011", "D+1": "011111", "A+1": "110111",
+    "D-1": "001110", "A-1": "110010", "D+A": "000010", "D-A": "010011",
+    "A-D": "000111", "D&A": "000000", "D|A": "010101",
+}
+COMP = {}
+for _k, _v in _COMP_A.items():
+    COMP[_k] = "0" + _v                       # a = 0 (uses A)
+    if "A" in _k:
+        COMP[_k.replace("A", "M")] = "1" + _v  # a = 1 (uses M)
+# commutative spellings
+for _a, _b in (("D+A", "A+D"), ("D&A", "A&D"), ("D|A", "A|D"),
+               ("D+M", "M+D"), ("D&M", "M&D"), ("D|M", "M|D")):
+    COMP[_b] = COMP[_a]
+
+JUMP = {"": "000", "JGT": "001", "JEQ": "010", "JGE": "011",
+        "JLT": "100", "JNE": "101", "JLE": "110", "JMP": "111"}
+
+
+class AsmError(Exception):
+    pass
+
+
+def dest_bits(d):
+    if len(set(d)) != len(d) or any(c not in "ADM" for c in d):
+        raise AsmError("invalid destination '%s'" % d)
+    return "".join("1" if c in d else "0" for c in "ADM")
+
+
+def predefined():
+    t = {"SP": 0, "LCL": 1, "ARG": 2, "THIS": 3, "THAT": 4,
+         "SCREEN": 16384, "KBD": 24576}
+    for i in range(16):
+        t["R%d" % i] = i
+    return t
+
+
+def clean(line):
+    """Remove comments and all whitespace."""
+    if "//" in line:
+        line = line[:line.index("//")]
+    return "".join(line.split())
+
+
+def first_pass(lines, symbols):
+    """Record labels -> ROM address; return list of (lineno, instruction)."""
+    program = []
+    label_line = {}
+    for lineno, raw in enumerate(lines, 1):
+        line = clean(raw)
+        if not line:
+            continue
+        if line.startswith("("):
+            if not line.endswith(")") or len(line) < 3:
+                raise AsmError("Line %d: invalid label '%s'" % (lineno, line))
+            name = line[1:-1]
+            if name in label_line:
+                # --- extra feature for K mod 3 == 2 ---
+                print("Warning: Line %d: label '(%s)' already defined on "
+                      "line %d; keeping the first definition"
+                      % (lineno, name, label_line[name]), file=sys.stderr)
+                continue
+            label_line[name] = lineno
+            symbols[name] = len(program)
+        else:
+            program.append((lineno, line))
+    return program
+
+
+def translate_c(line):
+    dest, comp, jump = "", line, ""
+    if "=" in comp:
+        dest, comp = comp.split("=", 1)
+    if ";" in comp:
+        comp, jump = comp.split(";", 1)
+    if comp not in COMP:
+        raise AsmError("invalid computation '%s'" % comp)
+    if jump not in JUMP:
+        raise AsmError("invalid jump '%s'" % jump)
+    return "111" + COMP[comp] + dest_bits(dest) + JUMP[jump]
+
+
+def second_pass(program, symbols):
+    out = []
+    next_var = 16
+    for lineno, line in program:
+        try:
+            if line.startswith("@"):
+                sym = line[1:]
+                if not sym:
+                    raise AsmError("empty A-instruction")
+                if sym.isdigit():
+                    value = int(sym)
+                else:
+                    if sym[0].isdigit():
+                        raise AsmError("invalid symbol '%s'" % sym)
+                    if sym not in symbols:
+                        symbols[sym] = next_var   # new variable
+                        next_var += 1
+                    value = symbols[sym]
+                if value > 32767:
+                    raise AsmError("address %d out of range" % value)
+                out.append(format(value, "016b"))
+            else:
+                out.append(translate_c(line))
+        except AsmError as e:
+            raise AsmError("Line %d: %s" % (lineno, e))
+    return out
+
+
+def assemble(lines):
+    symbols = predefined()
+    program = first_pass(lines, symbols)
+    return second_pass(program, symbols)
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: python assembler.py Prog.asm [Prog.hack]")
+        sys.exit(1)
+    src = sys.argv[1]
+    dst = sys.argv[2] if len(sys.argv) > 2 else os.path.splitext(src)[0] + ".hack"
+    with open(src) as f:
+        lines = f.read().splitlines()
+    try:
+        code = assemble(lines)
+    except AsmError as e:
+        print("Error:", e, file=sys.stderr)
+        sys.exit(1)
+    with open(dst, "w") as f:
+        f.write("\n".join(code) + "\n")
+    print("Wrote %d instructions to %s" % (len(code), dst))
+
+
+if __name__ == "__main__":
+    main()
+</script>
+<script type="text/plain" id="src-box">// Box.asm  -  K = 26
+// Box: starts at row 26, 20 rows tall, width 16*((26 mod 4)+1) = 48 pixels (3 words)
+// Start address = SCREEN + 32*26 = 16384 + 832 = 17216
+// Box is drawn black while any key is pressed, erased when released.
+
+(MAIN)
+    @KBD
+    D=M
+    @BLACK
+    D;JNE           // key pressed -> colour = black
+    @color
+    M=0             // no key -> colour = white (erase)
+    @FILL
+    0;JMP
+(BLACK)
+    @color
+    M=-1            // all 16 pixels of a word black
+(FILL)
+    @17216          // SCREEN + 32*26
+    D=A
+    @addr
+    M=D             // addr = first word of the box
+    @20
+    D=A
+    @rows
+    M=D             // rows = 20
+(ROW)
+    @color
+    D=M
+    @addr
+    A=M
+    M=D             // word 0 of this row (pixels 0-15)
+    A=A+1
+    M=D             // word 1 of this row (pixels 16-31)
+    A=A+1
+    M=D             // word 2 of this row (pixels 32-47)
+    @32
+    D=A
+    @addr
+    M=M+D           // next row: addr += 32
+    @rows
+    M=M-1
+    D=M
+    @ROW
+    D;JGT           // repeat until 20 rows done
+    @MAIN
+    0;JMP           // keep polling the keyboard
+</script>
+<script type="text/plain" id="hack-box">
+0110000000000000
+1111110000010000
+0000000000001000
+1110001100000101
+0000000000010000
+1110101010001000
+0000000000001010
+1110101010000111
+0000000000010000
+1110111010001000
+0100001101000000
+1110110000010000
+0000000000010001
+1110001100001000
+0000000000010100
+1110110000010000
+0000000000010010
+1110001100001000
+0000000000010000
+1111110000010000
+0000000000010001
+1111110000100000
+1110001100001000
+1110110111100000
+1110001100001000
+1110110111100000
+1110001100001000
+0000000000100000
+1110110000010000
+0000000000010001
+1111000010001000
+0000000000010010
+1111110010001000
+1111110000010000
+0000000000010010
+1110001100000001
+0000000000000000
+1110101010000111
+</script>
+<script type="text/plain" id="src-dup">// Evidence for K mod 3 = 2 feature: the label (LOOP) is written twice
+(LOOP)
+    @1
+    D=A
+(LOOP)
+    @LOOP
+    0;JMP
+</script>
+<script type="text/plain" id="src-add">// Computes R0 = 2 + 3  (R0 refers to RAM[0])
+@2
+D=A
+@3
+D=D+A
+@0
+M=D
+</script>
+<script type="text/plain" id="src-max">// Computes R2 = max(R0, R1)  (R0, R1, R2 refer to RAM[0], RAM[1], RAM[2])
+   @R0
+   D=M              // D = first number
+   @R1
+   D=D-M            // D = first number - second number
+   @OUTPUT_FIRST
+   D;JGT            // if D > 0 (first is greater) goto OUTPUT_FIRST
+   @R1
+   D=M              // D = second number
+   @OUTPUT_D
+   0;JMP            // goto OUTPUT_D
+(OUTPUT_FIRST)
+   @R0
+   D=M              // D = first number
+(OUTPUT_D)
+   @R2
+   M=D              // RAM[2] = D (greatest number)
+(INFINITE_LOOP)
+   @INFINITE_LOOP
+   0;JMP            // infinite loop
+</script>
+<script type="text/plain" id="src-rect">// Draws a rectangle at the top-left corner of the screen.
+// The rectangle is 16 pixels wide and R0 pixels high.
+   @0
+   D=M
+   @INFINITE_LOOP
+   D;JLE
+   @counter
+   M=D
+   @SCREEN
+   D=A
+   @address
+   M=D
+(LOOP)
+   @address
+   A=M
+   M=-1
+   @address
+   D=M
+   @32
+   D=D+A
+   @address
+   M=D
+   @counter
+   MD=M-1
+   @LOOP
+   D;JGT
+(INFINITE_LOOP)
+   @INFINITE_LOOP
+   0;JMP
+</script>
+
+<!-- core logic: assembler and CPU (no DOM access) -->
+<script id="core">
+const COMP_BASE = {"0":"101010","1":"111111","-1":"111010","D":"001100","A":"110000","!D":"001101","!A":"110001","-D":"001111","-A":"110011","D+1":"011111","A+1":"110111","D-1":"001110","A-1":"110010","D+A":"000010","D-A":"010011","A-D":"000111","D&A":"000000","D|A":"010101"};
+const COMP = {};
+for (const k of Object.keys(COMP_BASE)) {
+  COMP[k] = "0" + COMP_BASE[k];
+  if (k.indexOf("A") >= 0) COMP[k.split("A").join("M")] = "1" + COMP_BASE[k];
+}
+[["D+A","A+D"],["D&A","A&D"],["D|A","A|D"],["D+M","M+D"],["D&M","M&D"],["D|M","M|D"]].forEach(function (p) { COMP[p[1]] = COMP[p[0]]; });
+const JUMP = {"":"000","JGT":"001","JEQ":"010","JGE":"011","JLT":"100","JNE":"101","JLE":"110","JMP":"111"};
+
+function destBits(d) {
+  if (new Set(d).size !== d.length || /[^ADM]/.test(d)) throw new Error("invalid destination '" + d + "'");
+  return ["A", "D", "M"].map(function (c) { return d.indexOf(c) >= 0 ? "1" : "0"; }).join("");
+}
+function translateC(line) {
+  let dest = "", comp = line, jump = "";
+  if (comp.indexOf("=") >= 0) { const i = comp.indexOf("="); dest = comp.slice(0, i); comp = comp.slice(i + 1); }
+  if (comp.indexOf(";") >= 0) { const i = comp.indexOf(";"); jump = comp.slice(i + 1); comp = comp.slice(0, i); }
+  if (!(comp in COMP)) throw new Error("invalid computation '" + comp + "'");
+  if (!(jump in JUMP)) throw new Error("invalid jump '" + jump + "'");
+  return "111" + COMP[comp] + destBits(dest) + JUMP[jump];
+}
+
+// Two passes, same behaviour as assembler.py. Returns {code, symbols, warnings, error, labels, variables}.
+function assemble(text) {
+  const lines = text.split(/\r?\n/);
+  const symbols = new Map();
+  const predefined = {SP:0, LCL:1, ARG:2, THIS:3, THAT:4, SCREEN:16384, KBD:24576};
+  for (let i = 0; i < 16; i++) predefined["R" + i] = i;
+  Object.keys(predefined).forEach(function (k) { symbols.set(k, {addr: predefined[k], kind: "predefined"}); });
+  const warnings = [], program = [], labelLine = new Map();
+  const res = {code: [], symbols: symbols, warnings: warnings, error: null, labels: 0, variables: 0};
+  try {
+    // pass 1: labels
+    lines.forEach(function (raw, i) {
+      const n = i + 1;
+      const line = raw.replace(/\/\/.*$/, "").replace(/\s+/g, "");
+      if (!line) return;
+      if (line[0] === "(") {
+        if (line[line.length - 1] !== ")" || line.length < 3) throw new Error("Line " + n + ": invalid label '" + line + "'");
+        const name = line.slice(1, -1);
+        if (labelLine.has(name)) {
+          warnings.push("Line " + n + ": label '(" + name + ")' already defined on line " + labelLine.get(name) + "; keeping the first definition");
+          return;
+        }
+        labelLine.set(name, n);
+        symbols.set(name, {addr: program.length, kind: "label"});
+        res.labels++;
+      } else {
+        program.push({n: n, line: line});
+      }
+    });
+    // pass 2: binary
+    let next = 16;
+    program.forEach(function (p) {
+      try {
+        let bin, type;
+        if (p.line[0] === "@") {
+          const sym = p.line.slice(1);
+          if (!sym) throw new Error("empty A-instruction");
+          let value;
+          if (/^\d+$/.test(sym)) value = parseInt(sym, 10);
+          else {
+            if (/^\d/.test(sym)) throw new Error("invalid symbol '" + sym + "'");
+            if (!symbols.has(sym)) { symbols.set(sym, {addr: next, kind: "variable"}); next++; res.variables++; }
+            value = symbols.get(sym).addr;
+          }
+          if (value > 32767) throw new Error("address " + value + " out of range");
+          bin = value.toString(2).padStart(16, "0"); type = "A";
+        } else { bin = translateC(p.line); type = "C"; }
+        res.code.push({bin: bin, type: type, n: p.n, src: p.line});
+      } catch (e) { throw new Error("Line " + p.n + ": " + e.message); }
+    });
+  } catch (e) { res.error = e.message; res.code = []; }
+  return res;
+}
+
+// Hack CPU emulator: RAM[0..24576] (screen 16384..24575, keyboard 24576), ROM as array of 16-bit numbers.
+function HackCpu(rom) { this.rom = rom; this.reset(); }
+HackCpu.prototype.reset = function () {
+  this.ram = new Int16Array(24577); this.A = 0; this.D = 0; this.pc = 0; this.cycles = 0; this.dirty = true;
+};
+HackCpu.prototype.step = function () {
+  if (this.pc >= this.rom.length) return;
+  const ins = this.rom[this.pc]; this.cycles++;
+  if ((ins & 0x8000) === 0) { this.A = ins; this.pc++; return; }
+  const a = (ins >> 12) & 1, c = (ins >> 6) & 63, d = (ins >> 3) & 7, j = ins & 7;
+  const addr = this.A & 0x7fff;
+  let x = this.D, y = a ? (addr <= 24576 ? this.ram[addr] : 0) : this.A;
+  if (c & 32) x = 0; if (c & 16) x = ~x; if (c & 8) y = 0; if (c & 4) y = ~y;
+  let o = (c & 2) ? x + y : x & y;
+  if (c & 1) o = ~o;
+  o = (o << 16) >> 16;
+  if ((d & 1) && addr <= 24576) { this.ram[addr] = o; if (addr >= 16384 && addr < 24576) this.dirty = true; }
+  const jump = ((j & 4) && o < 0) || ((j & 2) && o === 0) || ((j & 1) && o > 0);
+  if (d & 2) this.D = o;
+  if (d & 4) this.A = o;
+  this.pc = jump ? addr : this.pc + 1;
+};
+if (typeof module !== "undefined") module.exports = {assemble: assemble, HackCpu: HackCpu};
+</script>
+
+<!-- interface -->
+<script id="ui">
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var src = function (id) { return document.getElementById(id).textContent.replace(/^\n/, ""); };
+
+  // Student details: edit here if needed.
+  var CONFIG = {name: "Dishu Yadav", roll: "2501730126", K: 26, repo: ""};
+  var K = CONFIG.K, words = (K % 4) + 1, height = 20;
+  var VALS = {
+    name: CONFIG.name, roll: CONFIG.roll, k: K, mod3: K % 3, mod4: K % 4, startRow: K, endRow: K + height - 1,
+    height: height, words: words, width: 16 * words, lastCol: 16 * words - 1, lastWord: words - 1,
+    startAddr: 16384 + 32 * K, endAddr: 16384 + 32 * (K + height - 1) + (words - 1)
+  };
+  $$("[data-bind]").forEach(function (el) { el.textContent = VALS[el.dataset.bind]; });
+  if (CONFIG.repo) { var rl = $("#repoLine"); rl.textContent = ""; var a = document.createElement("a"); a.href = CONFIG.repo; a.target = "_blank"; a.rel = "noopener"; a.textContent = CONFIG.repo; rl.appendChild(document.createTextNode("Repository: ")); rl.appendChild(a); }
+
+  // ---------- helpers ----------
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function renderCode(ol, text, lang) {
+    var cm = lang === "py" ? "#" : "//";
+    ol.innerHTML = text.replace(/\n$/, "").split("\n").map(function (ln) {
+      var i = ln.indexOf(cm), code = i >= 0 ? ln.slice(0, i) : ln, com = i >= 0 ? ln.slice(i) : "";
+      var h = esc(code);
+      if (lang === "hdl") h = h.replace(/\b(CHIP|IN|OUT|PARTS|BUILTIN)\b/g, '<span class="k">$1</span>');
+      if (lang === "asm") h = h.replace(/^(\s*)(\([^)]*\))/, '$1<span class="l">$2</span>').replace(/(@[A-Za-z0-9_.$]+)/g, '<span class="a">$1</span>');
+      if (lang === "py") h = h.replace(/\b(def|class|import|from|return|if|else|elif|for|in|try|except|raise|continue|while|and|or|not|with|as|pass)\b/g, '<span class="k">$1</span>');
+      return "<li><span>" + h + (com ? '<span class="c">' + esc(com) + "</span>" : "") + "</span></li>";
+    }).join("");
+  }
+  function copyText(text, btn) {
+    var old = btn.textContent;
+    function done(ok) { btn.textContent = ok ? "Copied" : "Press Ctrl+C"; setTimeout(function () { btn.textContent = old; }, 1500); }
+    function fallback() {
+      try { var t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); var ok = document.execCommand("copy"); document.body.removeChild(t); done(ok); } catch (e) { done(false); }
+    }
+    try { navigator.clipboard.writeText(text).then(function () { done(true); }, fallback); } catch (e) { fallback(); }
+  }
+
+  // ---------- router ----------
+  var views = ["home", "part-a", "part-b", "part-c", "submission"], current = "home";
+  function route() {
+    var h = (location.hash || "#home").slice(1);
+    current = views.indexOf(h) >= 0 ? h : "home";
+    views.forEach(function (id) { $("#view-" + id).hidden = id !== current; });
+    $$(".nav a").forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + current); });
+    window.scrollTo(0, 0);
+    if (current !== "part-c") releaseAll();
+  }
+  window.addEventListener("hashchange", route);
+
+  // ---------- Part A ----------
+  var TEST_STATUS = {cpu: "pass", memory: "pending", computer: "pending"};
+  var CHIPS = {
+    cpu: {file: "CPU.hdl", title: "Central Processing Unit (CPU.hdl)", src: "src-cpu", kind: "Core CPU",
+      desc: "Decodes each 16-bit instruction, drives the ALU and the A and D registers, and decides the next program counter value.",
+      ins: [["inM[16]", "Data value read from memory at RAM[addressM]"], ["instruction[16]", "Instruction word fetched from ROM32K[pc]"], ["reset", "1 restarts execution from ROM[0]"]],
+      outs: [["outM[16]", "ALU output to write into memory"], ["writeM", "Memory write enable (C-instruction with d3 = 1)"], ["addressM[15]", "Address of the memory word the CPU uses"], ["pc[15]", "Address of the next instruction"]],
+      hl: [["[1]", "Instruction bit 15: 0 is an A-instruction (loads a constant), 1 is a C-instruction."], ["[2]", "A register input mux: instruction literal for an A-instruction, ALU output for a C-instruction whose dest includes A."], ["[3]", "ALU y-input mux: the A register when a = 0, inM when a = 1 (instruction bit 12)."], ["[4]", "Jump: (j1 & ng) | (j2 & zr) | (j3 & positive), where positive = not zr and not ng, only for C-instructions."]]},
+    memory: {file: "Memory.hdl", title: "Data Memory (Memory.hdl)", src: "src-memory", kind: "Memory map",
+      desc: "One address space made of RAM16K, the screen and the keyboard. Address bits 14 and 13 pick the device.",
+      ins: [["in[16]", "Value to store"], ["load", "Write enable"], ["address[15]", "Word address, 0 to 24576"]],
+      outs: [["out[16]", "Value read from the addressed word"]],
+      hl: [["[1]", "0 to 16383 is RAM16K. Address bit 14 = 0 selects it."], ["[2]", "16384 to 24575 is the screen (8K words). Bit 14 = 1 and bit 13 = 0."], ["[3]", "24576 is the keyboard. Bit 14 = 1 and bit 13 = 1."], ["[4]", "load is routed with two DMux chips; out is chosen with two Mux16 chips."]]},
+    computer: {file: "Computer.hdl", title: "Complete Computer (Computer.hdl)", src: "src-computer", kind: "Top level",
+      desc: "Wires ROM32K, the CPU and Memory into one machine with a single input, reset.",
+      ins: [["reset", "Restart the program from ROM[0]"]],
+      outs: [["(none)", "Screen and keyboard are reached through Memory"]],
+      hl: [["[1]", "ROM32K[pc] supplies the instruction to the CPU."], ["[2]", "The CPU's outM, writeM and addressM drive Memory."], ["[3]", "Memory's out feeds back into the CPU as inM, closing the loop."]]}
+  };
+  var chipId = "cpu";
+  function statusBadge(id) { return TEST_STATUS[id] === "pass" ? '<span class="badge pass">✓ Official test passed</span>' : '<span class="badge pending">○ Test result not recorded</span>'; }
+  function pinList(arr) { return arr.map(function (p) { return '<div class="pin"><b>' + esc(p[0]) + "</b><span>" + esc(p[1]) + "</span></div>"; }).join(""); }
+  function renderChip() {
+    var c = CHIPS[chipId];
+    $("#chipTabs").innerHTML = Object.keys(CHIPS).map(function (id) { return '<button type="button" role="tab" data-c="' + id + '" class="' + (id === chipId ? "on" : "") + '">' + CHIPS[id].file + "</button>"; }).join("");
+    var text = src(c.src), n = text.replace(/\n$/, "").split("\n").length;
+    $("#chipMain").innerHTML =
+      '<div class="cardhead"><span class="eyebrow">' + c.kind + " · " + statusBadge(chipId) + '</span><button class="btn dark" id="copyHdl" type="button">Copy HDL</button></div>' +
+      '<h3 style="margin-top:10px">' + esc(c.title) + '</h3><p class="lede">' + esc(c.desc) + "</p>" +
+      '<div class="pins"><div><h4>Input pins</h4>' + pinList(c.ins) + "</div><div><h4>Output pins</h4>" + pinList(c.outs) + "</div></div>" +
+      '<div class="codebox"><div class="codebar"><span><b>' + c.file + "</b></span><span>" + n + " lines · Hardware Description Language</span></div><ol class=\"src\" id=\"hdlSrc\"></ol></div>";
+    renderCode($("#hdlSrc"), text, "hdl");
+    $("#copyHdl").onclick = function () { copyText(text, this); };
+    $("#chipHl").innerHTML = c.hl.map(function (h) { return "<div><b>" + h[0] + "</b>" + esc(h[1]) + "</div>"; }).join("");
+    $("#board").innerHTML = Object.keys(CHIPS).map(function (id) { return "<div><span>" + CHIPS[id].file.replace(".hdl", "") + "</span>" + statusBadge(id) + "</div>"; }).join("");
+  }
+  $("#chipTabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-c]"); if (b) { chipId = b.dataset.c; renderChip(); } });
+  renderChip();
+
+  // ---------- Part B ----------
+  var PRESETS = [
+    {id: "box", label: "Box.asm (Capstone)", src: "src-box"}, {id: "add", label: "Add.asm", src: "src-add"},
+    {id: "max", label: "Max.asm", src: "src-max"}, {id: "rect", label: "Rect.asm", src: "src-rect"},
+    {id: "dup", label: "Duplicate Label Test (K mod 3)", src: "src-dup"}
+  ];
+  var preset = "box", outTab = "hack", result = null;
+  var ed = $("#asmEditor");
+  $("#presetBtns").innerHTML = PRESETS.map(function (p) { return '<button type="button" data-p="' + p.id + '">' + esc(p.label) + "</button>"; }).join("");
+  function loadPreset(id) {
+    preset = id; var p = PRESETS.filter(function (x) { return x.id === id; })[0];
+    ed.value = src(p.src);
+    $$("#presetBtns button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === id); });
+    recompile();
+  }
+  function symbolText(r) {
+    var rows = []; r.symbols.forEach(function (v, k) { if (v.kind !== "predefined") rows.push(k + "\t" + v.addr + "\t" + v.kind); });
+    return rows.join("\n");
+  }
+  function recompile() {
+    result = assemble(ed.value);
+    var st = $("#asmStatus"), r = result;
+    $("#lineCount").textContent = ed.value.replace(/\n$/, "").split("\n").length + " lines";
+    if (r.error) { st.className = "status err"; st.textContent = "Error: " + r.error; }
+    else if (r.warnings.length) { st.className = "status warn"; st.textContent = "Assembled with " + r.warnings.length + " warning" + (r.warnings.length > 1 ? "s" : ""); }
+    else { st.className = "status ok"; st.textContent = "✓ Assembled cleanly"; }
+    $("#asmStats").innerHTML = "<span>ROM instructions: <b>" + r.code.length + "</b></span><span>Labels: <b>" + r.labels + "</b></span><span>Variables: <b>" + r.variables + "</b></span><span>Warnings: <b>" + r.warnings.length + "</b></span>";
+    renderOut();
+  }
+  function renderOut() {
+    var body = $("#outBody"), r = result;
+    $$("#outTabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === outTab); });
+    if (outTab === "py") { body.innerHTML = '<ol class="src" style="max-height:none;padding:0" id="pySrc"></ol>'; renderCode($("#pySrc"), src("src-py"), "py"); return; }
+    if (r.error) { body.innerHTML = '<div class="errbox">' + esc(r.error) + "</div>"; return; }
+    var warn = r.warnings.length ? '<ul class="warnlist">' + r.warnings.map(function (w) { return "<li>Warning: " + esc(w) + "</li>"; }).join("") + "</ul>" : "";
+    if (outTab === "hack") {
+      body.innerHTML = warn + r.code.map(function (c, i) { return '<div class="hrow"><i>' + i + "</i><code>" + c.bin + "</code><s>" + c.type + "-inst</s></div>"; }).join("");
+    } else {
+      var rows = []; r.symbols.forEach(function (v, k) { if (v.kind !== "predefined") rows.push("<tr><td>" + esc(k) + "</td><td>" + v.addr + "</td><td>" + v.kind + "</td></tr>"); });
+      body.innerHTML = warn + '<table class="symtab"><thead><tr><th>Symbol</th><th>Address</th><th>Kind</th></tr></thead><tbody>' + (rows.join("") || '<tr><td colspan="3">No labels or variables.</td></tr>') + "</tbody></table>" +
+        '<details class="pre"><summary>Predefined symbols (23)</summary><table class="symtab"><tbody>' + (function () { var o = []; r.symbols.forEach(function (v, k) { if (v.kind === "predefined") o.push("<tr><td>" + k + "</td><td>" + v.addr + "</td></tr>"); }); return o.join(""); })() + "</tbody></table></details>";
+    }
+  }
+  $("#presetBtns").addEventListener("click", function (e) { var b = e.target.closest("button[data-p]"); if (b) loadPreset(b.dataset.p); });
+  $("#outTabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-t]"); if (b) { outTab = b.dataset.t; renderOut(); } });
+  $("#resetPreset").onclick = function () { loadPreset(preset); };
+  ed.addEventListener("input", recompile);
+  $("#copyOut").onclick = function () {
+    var t = outTab === "py" ? src("src-py") : (result.error ? "" : outTab === "hack" ? result.code.map(function (c) { return c.bin; }).join("\n") + "\n" : symbolText(result));
+    copyText(t, this);
+  };
+  loadPreset("box");
+
+  // ---------- Part C ----------
+  var boxRes = assemble(src("src-box"));
+  var rom = boxRes.code.map(function (c) { return parseInt(c.bin, 2); });
+  var cpu = new HackCpu(rom);
+  var official = src("hack-box").trim().split(/\s+/);
+  var same = official.length === boxRes.code.length && official.every(function (b, i) { return b === boxRes.code[i].bin; });
+  $("#buildCheck").textContent = boxRes.error ? "Assembly failed: " + boxRes.error : "Box.asm assembles to " + boxRes.code.length + " instructions. " + (same ? "They are identical to the Box.hack produced by assembler.py." : "They differ from the Box.hack file.");
+  renderCode($("#boxSrc"), src("src-box"), "asm");
+
+  var canvas = $("#screen"), ctx = canvas.getContext("2d");
+  var img = ctx.createImageData(512, 256), px = new Uint32Array(img.data.buffer);
+  var PAPER = 0xffe2f0f3, INK = 0xff0f1714;
+  function paint() {
+    var ram = cpu.ram;
+    for (var w = 0; w < 8192; w++) {
+      var v = ram[16384 + w], base = (w >> 5) * 512 + ((w & 31) << 4);
+      for (var b = 0; b < 16; b++) px[base + b] = (v >> b) & 1 ? INK : PAPER;
+    }
+    ctx.putImageData(img, 0, 0); cpu.dirty = false;
+  }
+  var MON = [
+    [VALS.startAddr - 1, "Row " + (K - 1) + " end"], [VALS.startAddr, "Row " + K + ", word 0 · box start"], [VALS.startAddr + 1, "Row " + K + ", word 1 · +16 px"],
+    [VALS.startAddr + 2, "Row " + K + ", word 2 · outside box"], [16384 + 32 * (K + height - 1), "Row " + (K + height - 1) + ", word 0 · last box row"],
+    [16384 + 32 * (K + height - 1) + 1, "Row " + (K + height - 1) + ", word 1"], [16384 + 32 * (K + height), "Row " + (K + height) + ", word 0 · below box"]
+  ];
+  var memEls = MON.map(function (m) { var d = document.createElement("div"); d.innerHTML = "<b>RAM[" + m[0] + "]</b><span></span>"; d.title = m[1]; var cap = document.createElement("small"); cap.style.cssText = "display:block;color:#5b674f;font-size:10.5px;font-weight:400"; cap.textContent = m[1]; d.firstChild.appendChild(cap); $("#memMon").appendChild(d); return d; });
+  var running = true, held = {}, lastCode = 0, virt = false;
+  function kbdValue() { var any = virt || Object.keys(held).length > 0; return any ? (virt ? 75 : lastCode) : 0; }
+  function releaseAll() { held = {}; virt = false; $("#holdBtn").classList.remove("down"); }
+  function keyCode(e) { return e.key.length === 1 ? e.key.charCodeAt(0) : 128 + (e.keyCode & 31); }
+  window.addEventListener("keydown", function (ev) {
+    if (current !== "part-c" || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    var t = ev.target && ev.target.tagName; if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT" || ev.key === "Tab") return;
+    if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown"].indexOf(ev.key) >= 0) ev.preventDefault();
+    held[ev.key] = true; lastCode = keyCode(ev);
+  });
+  window.addEventListener("keyup", function (ev) { delete held[ev.key]; });
+  window.addEventListener("blur", releaseAll);
+  var hb = $("#holdBtn");
+  hb.addEventListener("pointerdown", function (e) { e.preventDefault(); virt = true; hb.classList.add("down"); try { hb.setPointerCapture(e.pointerId); } catch (x) {} });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { hb.addEventListener(n, function () { virt = false; hb.classList.remove("down"); }); });
+  hb.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  var speedEl = $("#speed");
+  speedEl.addEventListener("input", function () { $("#speedVal").textContent = speedEl.value + "x"; });
+  $("#pauseBtn").onclick = function () { running = !running; this.textContent = running ? "Pause CPU" : "Resume CPU"; $("#stepBtn").disabled = running; };
+  $("#stepBtn").onclick = function () { cpu.step(); cpu.ram[24576] = kbdValue(); updateRegs(); if (cpu.dirty) paint(); };
+  $("#resetBtn").onclick = function () { cpu.reset(); paint(); updateRegs(); };
+  function bin16(n) { return (n & 0xffff).toString(2).padStart(16, "0"); }
+  function cell(v) { return v === 0 ? "0 (white)" : v === -1 ? "-1 (black)" : String(v); }
+  function updateRegs() {
+    $("#rPC").textContent = "PC = " + cpu.pc; $("#rA").textContent = "A = " + cpu.A; $("#rD").textContent = "D = " + cpu.D;
+    $("#rK").textContent = "RAM[24576] = " + cpu.ram[24576]; $("#rI").textContent = bin16(cpu.rom[cpu.pc] || 0);
+    $("#cycles").textContent = "Cycle " + cpu.cycles.toLocaleString("en-US");
+    MON.forEach(function (m, i) { var v = cpu.ram[m[0]]; memEls[i].lastChild.textContent = cell(v); memEls[i].classList.toggle("hit", v !== 0); });
+    var h = cpu.ram[24576] !== 0; $("#keyLive").classList.toggle("held", h);
+    $("#keyText").textContent = h ? "Key held · box drawn" : "Key released · box erased";
+  }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function frame() {
+    if (current === "part-c") {
+      if (running) {
+        var n = parseInt(speedEl.value, 10);
+        for (var i = 0; i < n; i++) { if ((i & 255) === 0) cpu.ram[24576] = kbdValue(); cpu.step(); }
+        cpu.ram[24576] = kbdValue();
+        updateRegs();
+      } else cpu.ram[24576] = kbdValue();
+      if (cpu.dirty) paint();
+    }
+    requestAnimationFrame(frame);
+  }
+  paint(); updateRegs();
+
+  // ---------- Submission checklist ----------
+  var ITEMS = [
+    ["k", "Calculated and documented my K (26)", true], ["cpu", "CPU.hdl passes the official CPU.tst", true],
+    ["mem", "Memory.hdl passes Memory.tst", false], ["comp", "Computer.hdl passes the Computer tests", false],
+    ["asm", "Own Python assembler written (two passes)", true], ["match", "Add, Max, Rect and Pong match the official assembler output", false],
+    ["feat", "Duplicate-label warning implemented (K mod 3 = 2)", true], ["box", "Box.asm assembled with my own assembler into Box.hack", true],
+    ["emu", "Box tested in the CPU Emulator, screenshot taken", false], ["git", "capstone/ folder uploaded to GitHub", false],
+    ["rep", "Report (3 to 4 pages) with screenshots prepared on Zosima", false], ["viva", "Prepared for the viva, including moving the box", false]
+  ];
+  var saved = {}; try { saved = JSON.parse(localStorage.getItem("hcl-checklist") || "{}") || {}; } catch (e) { saved = {}; }
+  function renderChecklist() {
+    var done = 0;
+    $("#checklist").innerHTML = ITEMS.map(function (it) {
+      var on = it[0] in saved ? saved[it[0]] : it[2]; if (on) done++;
+      return '<label class="' + (on ? "done" : "") + '"><input type="checkbox" data-i="' + it[0] + '"' + (on ? " checked" : "") + "><span>" + esc(it[1]) + "</span></label>";
+    }).join("");
+    $("#chkCount").textContent = done + " of " + ITEMS.length + " done";
+    $("#chkBar").style.width = Math.round(done / ITEMS.length * 100) + "%";
+  }
+  $("#checklist").addEventListener("change", function (e) {
+    var i = e.target.dataset.i; if (!i) return; saved[i] = e.target.checked;
+    try { localStorage.setItem("hcl-checklist", JSON.stringify(saved)); } catch (x) {}
+    renderChecklist();
+  });
+  renderChecklist();
+
+  route();
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
